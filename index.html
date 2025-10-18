@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF--euc-jp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Farmacologia Adrenérgica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn.selected {
+            border-color: #3b82f6; /* blue-500 */
+        }
+        .option-btn.correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+            color: #166534; /* green-800 */
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+        .explanation {
+            background-color: #f8fafc; /* slate-50 */
+            border-left: 4px solid;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            border-radius: 0.25rem;
+        }
+        .explanation-correct {
+            border-color: #22c55e; /* green-500 */
+        }
+        .explanation-incorrect {
+            border-color: #ef4444; /* red-500 */
+        }
+        .progress-bar-bg {
+            background-color: #e5e7eb; /* gray-200 */
+        }
+        .progress-bar-fill {
+            background-color: #3b82f6; /* blue-500 */
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="quiz-container" class="quiz-container">
+        <div class="header text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Quiz de Farmacologia Adrenérgica</h1>
+            <p class="text-gray-600 mt-2">Teste seus conhecimentos em nível superior.</p>
+        </div>
+
+        <div id="progress-container" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="question-counter" class="text-sm font-medium text-gray-700"></span>
+                <span id="score" class="text-sm font-medium text-blue-600"></span>
+            </div>
+            <div class="w-full progress-bar-bg rounded-full h-2.5">
+                <div id="progress-bar" class="progress-bar-fill h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="question-area">
+            <h2 id="question-title" class="text-xl font-semibold text-gray-800 mb-4"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- As opções serão inseridas aqui via JS -->
+            </div>
+        </div>
+        
+        <div id="explanation-area" class="mt-6 space-y-3">
+            <!-- Os comentários das alternativas aparecerão aqui -->
+        </div>
+
+        <div id="navigation-area" class="mt-8 text-center">
+             <button id="submit-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-transform transform hover:scale-105">Verificar Resposta</button>
+            <button id="next-btn" class="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 transition-transform transform hover:scale-105 hidden">Próxima Questão</button>
+        </div>
+
+        <div id="result-area" class="text-center hidden">
+            <h2 class="text-2xl font-bold text-gray-800">Quiz Finalizado!</h2>
+            <p class="text-lg text-gray-600 mt-4">Sua pontuação final foi:</p>
+            <p id="final-score" class="text-4xl font-extrabold text-blue-600 my-4"></p>
+            <p id="final-message" class="text-gray-700 mb-6"></p>
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-transform transform hover:scale-105">Refazer o Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Um paciente com disautonomia familiar, uma condição hereditária que afeta o desenvolvimento e a função dos nervos autônomos, apresenta hipotensão ortostática severa. A falha fisiopatológica primária que explica a incapacidade de manter a pressão arterial ao assumir a posição ortostática é a interrupção de qual etapa específica da resposta simpática reflexa?",
+                options: [
+                    "Liberação inadequada de acetilcolina (ACh) pelo neurônio pré-ganglionar no gânglio autonômico, afetando tanto o sistema simpático quanto o parassimpático de forma indiscriminada.",
+                    "Falha na liberação de norepinefrina (NE) pelos terminais pós-ganglionares em arteríolas periféricas, impedindo a vasoconstrição compensatória mediada por receptores alfa-1.",
+                    "Hiperativação de receptores muscarínicos na vasculatura periférica, levando a uma vasodilatação paradoxal durante a resposta simpática.",
+                    "Secreção insuficiente de epinefrina pela medula adrenal devido à falha na transdução do sinal nicotínico, comprometendo a resposta hormonal de longa duração."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A liberação de ACh no gânglio autonômico (sinapse nicotínica) é o primeiro passo para a ativação do neurônio pós-ganglionar. Embora uma falha aqui afetasse a resposta, o mecanismo específico da hipotensão ortostática reside na etapa final: a ação nos vasos sanguíneos.",
+                    "Correto. A manutenção da pressão arterial ao ficar de pé depende de um reflexo barorreceptor que ativa o sistema simpático. O passo crucial é a liberação de norepinefrina nos vasos, que ativa receptores alfa-1, causando vasoconstrição e aumento da resistência vascular periférica. A falha nesse ponto é a causa direta da hipotensão ortostática.",
+                    "Incorreto. A vasculatura periférica possui pouquíssimos receptores muscarínicos envolvidos na regulação da pressão. A vasodilatação é primariamente mediada pela redução do tônus simpático ou pela ativação de receptores beta-2, não por hiperativação muscarínica.",
+                    "Incorreto. A resposta da medula adrenal (epinefrina) é mais lenta e hormonal, contribuindo para a resposta de 'luta ou fuga'. A regulação postural rápida da pressão arterial é uma resposta neural mediada pela norepinefrina liberada pelos nervos simpáticos."
+                ]
+            },
+            {
+                question: "Durante um procedimento de ablação por cateter para tratar uma arritmia atrial, ocorre uma estimulação inadvertida e sustentada de fibras do nervo vago que inervam o coração e os pulmões. Qual dos seguintes conjuntos de respostas fisiológicas é o mais esperado e direto como consequência desse evento?",
+                options: [
+                    "Bradicardia, broncoconstrição e aumento da motilidade gástrica.",
+                    "Taquicardia, broncodilatação e diminuição da secreção salivar.",
+                    "Bradicardia, midríase e aumento da sudorese nas palmas das mãos.",
+                    "Broncoconstrição, aumento da força de contração cardíaca e miose."
+                ],
+                correctAnswer: 0,
+                explanations: [
+                    "Correto. O nervo vago é o principal nervo do sistema parassimpático. Sua estimulação direta causa os efeitos clássicos de 'descansar e digerir': redução da frequência cardíaca (bradicardia), contração da musculatura lisa dos brônquios (broncoconstrição) e aumento da atividade do trato gastrointestinal.",
+                    "Incorreto. Estes são efeitos característicos da ativação do sistema nervoso simpático, o oposto da estimulação vagal.",
+                    "Incorreto. Esta opção mistura um efeito parassimpático (bradicardia) com efeitos simpáticos (midríase, sudorese). A sudorese, embora mediada por acetilcolina, ocorre em fibras simpáticas.",
+                    "Incorreto. O aumento da força de contração cardíaca (inotropismo positivo) é um efeito simpático (mediado por beta-1). A estimulação vagal diminui a frequência cardíaca, mas tem pouco efeito na força de contração dos ventrículos."
+                ]
+            },
+            {
+                question: "Um jovem de 19 anos, após doar sangue pela primeira vez, experimenta uma síncope vasovagal. Com base na fisiopatologia descrita no material de referência, qual mecanismo diferencia fundamentalmente este evento de um episódio de hipotensão ortostática?",
+                options: [
+                    "A síncope vasovagal resulta de uma resposta simpática inicial insuficiente, enquanto a hipotensão ortostática é caracterizada por uma descarga simpática excessiva e desregulada.",
+                    "Na síncope vasovagal, um gatilho emocional ou de estresse leva a uma abrupta e paradoxal hiperativação parassimpática (vagal), causando bradicardia e vasodilatação, o que não ocorre na hipotensão ortostática.",
+                    "Ambos os eventos são mediados por uma falha primária no reflexo barorreceptor, resultando em acúmulo de sangue nos membros inferiores e diminuição do retorno venoso.",
+                    "A hipotensão ortostática é primariamente causada por vasodilatação mediada por receptores beta-2, enquanto a síncope vasovagal é mediada por uma intensa vasoconstrição alfa-1."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A hipotensão ortostática é caracterizada por uma resposta simpática insuficiente, não excessiva. A síncope vasovagal envolve uma dinâmica complexa de ativação simpática seguida por uma súbita retirada e hiperativação parassimpática.",
+                    "Correto. Esta é a distinção chave. A síncope vasovagal é um reflexo neurocardiogênico onde um gatilho (medo, dor, estresse) causa uma resposta parassimpática exagerada (vagal), resultando em bradicardia e vasodilatação súbitas. A hipotensão ortostática é uma falha crônica ou aguda do reflexo simpático em compensar a mudança de postura.",
+                    "Incorreto. Embora a hipotensão ortostática seja uma falha do reflexo barorreceptor, a síncope vasovagal é uma ativação paradoxal e excessiva do reflexo, não uma falha primária.",
+                    "Incorreto. A hipotensão ortostática é causada por uma falha na vasoconstrição alfa-1, não por vasodilatação beta-2. A síncope vasovagal envolve vasodilatação, mas o mecanismo primário é a retirada do tônus simpático e a ativação vagal."
+                ]
+            },
+            {
+                question: "A transmissão sináptica nos gânglios autonômicos representa um ponto convergente para as divisões simpática e parassimpática. A descrição mais precisa deste processo é:",
+                options: [
+                    "Na divisão simpática, o neurotransmissor é a norepinefrina atuando em receptores adrenérgicos no neurônio pós-ganglionar.",
+                    "Em ambas as divisões, o neurotransmissor liberado pelo neurônio pré-ganglionar é a acetilcolina, que atua em receptores nicotínicos no neurônio pós-ganglionar.",
+                    "Na divisão parassimpática, o neurotransmissor é a acetilcolina atuando em receptores muscarínicos no corpo do neurônio pós-ganglionar.",
+                    "A divisão simpática utiliza receptores nicotínicos no gânglio, enquanto a divisão parassimpática utiliza receptores muscarínicos, explicando as respostas divergentes dos sistemas."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. Esta descrição corresponde à junção neuroefetora (pós-ganglionar -> órgão alvo) do sistema simpático, não à sinapse ganglionar.",
+                    "Correto. Conforme os diagramas do material, a primeira sinapse (pré-ganglionar para pós-ganglionar) em ambos os sistemas (simpático e parassimpático) é colinérgica, com a acetilcolina (ACh) atuando em receptores nicotínicos (N).",
+                    "Incorreto. Os receptores no corpo do neurônio pós-ganglionar são nicotínicos. Os receptores muscarínicos estão localizados no órgão-alvo final da via parassimpática.",
+                    "Incorreto. Ambas as divisões utilizam receptores nicotínicos nos gânglios. A divergência de efeitos ocorre na segunda sinapse, nos órgãos-alvo."
+                ]
+            },
+            {
+                question: "A inervação das glândulas sudoríparas é uma exceção notável à regra geral da neurotransmissão simpática. Qual é o par neurotransmissor/receptor correto na junção neuroefetora que controla a sudorese?",
+                options: [
+                    "Norepinefrina / Receptor Alfa-1 Adrenérgico.",
+                    "Epinefrina / Receptor Beta-2 Adrenérgico.",
+                    "Acetilcolina / Receptor Nicotínico.",
+                    "Acetilcolina / Receptor Muscarínico."
+                ],
+                correctAnswer: 3,
+                explanations: [
+                    "Incorreto. Esta é a via simpática padrão para a vasoconstrição, por exemplo, mas não para a sudorese.",
+                    "Incorreto. A epinefrina é um hormônio e não o neurotransmissor primário nesta junção, e os receptores beta-2 mediam relaxamento, não secreção glandular.",
+                    "Incorreto. Receptores nicotínicos estão presentes nos gânglios autonômicos e na junção neuromuscular somática, mas não nas glândulas sudoríparas.",
+                    "Correto. Esta é a famosa exceção: as fibras pós-ganglionares simpáticas que inervam as glândulas sudoríparas são colinérgicas, liberando acetilcolina (ACh) que atua em receptores muscarínicos (M) para estimular a produção de suor."
+                ]
+            },
+            {
+                question: "Um fármaco em desenvolvimento para o tratamento de choque circulatório demonstra alta seletividade como agonista dos receptores alfa-1 adrenérgicos. Qual dos seguintes perfis de efeito clínico seria o mais proeminente após sua administração intravenosa?",
+                options: [
+                    "Aumento da frequência cardíaca, relaxamento do músculo liso brônquico e glicogenólise hepática.",
+                    "Aumento da contratilidade miocárdica e aumento da liberação de renina pelos rins.",
+                    "Vasoconstrição de arteríolas cutâneas e viscerais, contração do esfíncter vesical e midríase.",
+                    "Inibição da liberação de norepinefrina dos terminais pré-sinápticos e consequente redução da pressão arterial."
+                ],
+                correctAnswer: 2,
+                explanations: [
+                    "Incorreto. Estes são efeitos predominantemente mediados por receptores Beta-2 (relaxamento brônquico, glicogenólise) e Beta-1 (aumento da frequência cardíaca).",
+                    "Incorreto. Estes são efeitos clássicos da estimulação de receptores Beta-1, localizados no coração e nos rins.",
+                    "Correto. Receptores Alfa-1 estão localizados no músculo liso vascular (causando vasoconstrição), nos esfíncteres (causando contração) e no músculo radial da íris (causando midríase). Um agonista seletivo alfa-1, como a fenilefrina, produzirá exatamente este perfil.",
+                    "Incorreto. Este é o mecanismo de ação de um agonista Alfa-2 (como a clonidina), que tem um efeito simpatolítico, oposto ao necessário para tratar choque."
+                ]
+            },
+            {
+                question: "Uma paciente grávida entra em trabalho de parto prematuro na 30ª semana de gestação. A equipe médica decide administrar um agente tocolítico para inibir as contrações uterinas. Para alcançar este efeito com o mínimo de efeitos colaterais cardiovasculares na mãe, o fármaco ideal deveria ter alta seletividade para qual receptor?",
+                options: [
+                    "Receptor Beta-1, para aumentar o débito cardíaco materno e a perfusão placentária.",
+                    "Receptor Alfa-1, para diminuir o fluxo sanguíneo uterino e reduzir a intensidade das contrações.",
+                    "Receptor Beta-2, para promover o relaxamento do miométrio.",
+                    "Receptor Beta-3, para modular o metabolismo lipídico materno e fetal."
+                ],
+                correctAnswer: 2,
+                explanations: [
+                    "Incorreto. A estimulação Beta-1 causaria taquicardia e palpitações na mãe, um efeito colateral indesejado, e não tem efeito relaxante direto sobre o útero.",
+                    "Incorreto. A estimulação Alfa-1 causaria contração do músculo liso, incluindo o uterino, o que pioraria o trabalho de parto prematuro.",
+                    "Correto. O miométrio (músculo liso uterino) é rico em receptores Beta-2, que, quando estimulados, induzem relaxamento muscular. Fármacos como a terbutalina (um agonista beta-2) são usados para este fim (tocolítico), inibindo as contrações prematuras.",
+                    "Incorreto. Receptores Beta-3 estão principalmente envolvidos na lipólise no tecido adiposo e no relaxamento do músculo detrusor da bexiga. Eles não têm um papel primário na regulação do tônus uterino."
+                ]
+            },
+            {
+                question: "Um paciente de 75 anos com Hiperplasia Prostática Benigna (HPB) relata jato urinário fraco e noctúria. A terapia farmacológica visa relaxar o músculo liso na base da bexiga e na próstata para aliviar a obstrução. O antagonismo de qual receptor atingiria esse objetivo terapêutico?",
+                options: [
+                    "Receptor Alfa-1 Adrenérgico.",
+                    "Receptor Beta-2 Adrenérgico.",
+                    "Receptor Beta-3 Adrenérgico.",
+                    "Receptor Muscarínico M3."
+                ],
+                correctAnswer: 0,
+                explanations: [
+                    "Correto. O músculo liso da próstata e do colo vesical é rico em receptores Alfa-1. A estimulação simpática desses receptores causa contração, contribuindo para a obstrução urinária na HPB. Fármacos antagonistas alfa-1 (como tansulosina) relaxam esse músculo, facilitando o fluxo urinário.",
+                    "Incorreto. Um antagonismo Beta-2 não teria efeito benéfico; a estimulação beta-2 causa relaxamento, então bloqueá-la seria contraproducente.",
+                    "Incorreto. Receptores Beta-3 estão no músculo detrusor da bexiga, e seu antagonismo não aliviaria a obstrução prostática.",
+                    "Incorreto. O antagonismo de receptores Muscarínicos M3 é usado para tratar bexiga hiperativa, pois reduz a contração do músculo detrusor. Na HPB, isso poderia piorar a retenção urinária."
+                ]
+            },
+            {
+                question: "A clonidina, um anti-hipertensivo de ação central, exerce seu efeito terapêutico primário através da interação com um subtipo específico de receptor adrenérgico. Com base em seu mecanismo, qual é o resultado farmacodinâmico da administração de clonidina?",
+                options: [
+                    "Um aumento generalizado do tônus simpático devido à estimulação de um receptor excitatório no SNC.",
+                    "Uma redução do efluxo simpático do sistema nervoso central e da liberação periférica de NE por atuar como agonista de receptores alfa-2 pré-sinápticos e centrais.",
+                    "Um bloqueio competitivo dos receptores alfa-1 nos vasos sanguíneos, levando a uma vasodilatação direta.",
+                    "Uma estimulação direta dos receptores beta-2, resultando em vasodilatação periférica e queda da pressão arterial."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. O efeito da clonidina é a redução, não o aumento, do tônus simpático.",
+                    "Correto. A clonidina é um agonista dos receptores alfa-2. Estes receptores, quando ativados no sistema nervoso central (tronco cerebral) e nos terminais nervosos pré-sinápticos, inibem a liberação de norepinefrina. O resultado é uma redução do débito simpático, levando à diminuição da pressão arterial.",
+                    "Incorreto. Este é o mecanismo de ação de anti-hipertensivos como a prazosina (um antagonista alfa-1), não da clonidina.",
+                    "Incorreto. A clonidina não atua em receptores beta-2."
+                ]
+            },
+            {
+                question: "Um paciente em choque cardiogênico, com débito cardíaco severamente reduzido, mas pressão arterial limítrofe, recebe uma infusão de dobutamina. O principal benefício terapêutico da dobutamina neste cenário é derivado de sua ação agonista sobre qual receptor?",
+                options: [
+                    "Receptores Alfa-1, para aumentar a resistência vascular periférica e a pressão de perfusão.",
+                    "Receptores Beta-1, para aumentar a força de contração miocárdica (inotropismo positivo).",
+                    "Receptores Beta-2, para induzir vasodilatação e reduzir a pós-carga cardíaca.",
+                    "Receptores Dopaminérgicos (D1), para melhorar seletivamente o fluxo sanguíneo renal."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A dobutamina tem pouquíssima atividade alfa-1. Aumentar a resistência vascular (pós-carga) seria prejudicial para um coração que já está falhando.",
+                    "Correto. A dobutamina é um agonista predominantemente Beta-1. Seu principal efeito clínico é o aumento da contratilidade miocárdica (inotropismo positivo), o que melhora o débito cardíaco. É o fármaco de escolha para melhorar a 'bomba' cardíaca no choque cardiogênico.",
+                    "Incorreto. Embora a dobutamina tenha alguma atividade Beta-2 leve que pode causar uma discreta vasodilatação, este não é seu principal benefício terapêutico; o efeito inotrópico Beta-1 é muito mais significativo.",
+                    "Incorreto. A dobutamina não tem afinidade por receptores dopaminérgicos. Este efeito é característico da dopamina em baixas doses."
+                ]
+            },
+            {
+                question: "Um paciente em tratamento com tranilcipromina, um inibidor da monoaminoxidase (IMAO), ingere uma grande porção de queijo envelhecido, rico em tiramina. A crise hipertensiva que se segue é causada pela seguinte sequência de eventos moleculares:",
+                options: [
+                    "A tiramina bloqueia a recaptação de norepinefrina (NET), aumentando a concentração de NE na fenda sináptica de forma similar à cocaína.",
+                    "Com a MAO inibida no terminal pré-sináptico, a tiramina entra no neurônio e desloca grandes quantidades de NE das vesículas de armazenamento para a fenda, e essa NE não pode ser degradada, resultando em hiperestimulação adrenérgica.",
+                    "A tiramina atua como um potente agonista direto nos receptores alfa-1 e beta-1, sobrepondo-se aos efeitos da norepinefrina endógena.",
+                    "A interação da tiramina com o IMAO inibe a enzima catecol-O-metil-transferase (COMT), que é a principal via de degradação da norepinefrina na fenda sináptica."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A tiramina não bloqueia o transportador NET. Seu mecanismo é de ação indireta, aumentando a liberação de NE, não inibindo sua recaptação.",
+                    "Correto. Este é o mecanismo clássico da 'reação do queijo'. A tiramina da dieta, que normalmente seria degradada pela MAO, é absorvida e atua como um simpatomimético indireto, causando a liberação maciça de NE das vesículas. Como a MAO neuronal também está bloqueada, a NE liberada não é degradada, levando a uma crise hipertensiva grave.",
+                    "Incorreto. A tiramina não é um agonista direto; sua ação depende da presença de norepinefrina nos terminais nervosos.",
+                    "Incorreto. Os IMAOs não afetam a COMT. A crise ocorre porque a MAO, a principal enzima para degradar a tiramina e a NE dentro do neurônio, está inibida."
+                ]
+            },
+            {
+                question: "Um paciente com um raro defeito genético na enzima feniletanolamina N-metiltransferase (PNMT) é avaliado. Espera-se que este paciente apresente uma deficiência marcante na produção de qual catecolamina, especialmente na medula adrenal?",
+                options: [
+                    "L-DOPA.",
+                    "Dopamina.",
+                    "Norepinefrina.",
+                    "Epinefrina (Adrenalina)."
+                ],
+                correctAnswer: 3,
+                explanations: [
+                    "Incorreto. A L-DOPA é um precursor da dopamina, formada a partir da tirosina. Sua produção não depende da PNMT.",
+                    "Incorreto. A dopamina é precursora da norepinefrina e sua síntese ocorre antes da ação da PNMT.",
+                    "Incorreto. A norepinefrina é o substrato para a enzima PNMT. Sua produção estaria normal ou até aumentada, mas sua conversão em epinefrina estaria bloqueada.",
+                    "Correto. A PNMT é a enzima que catalisa a conversão de norepinefrina em epinefrina (adrenalina), uma etapa que ocorre quase que exclusivamente na medula adrenal. Uma deficiência de PNMT resultaria em uma produção muito baixa ou nula de epinefrina."
+                ]
+            },
+            {
+                question: "A cocaína é uma droga de abuso com potentes efeitos cardiovasculares, como taquicardia, hipertensão e risco de infarto do miocárdio. Seu mecanismo de ação simpatomimético primário é:",
+                options: [
+                    "Estimulação direta e potente dos receptores beta-1 e alfa-1 pós-sinápticos.",
+                    "Inibição das enzimas MAO e COMT, impedindo a degradação da norepinefrina.",
+                    "Bloqueio do transportador de recaptação de norepinefrina (NET) no neurônio pré-sináptico.",
+                    "Aumento da liberação de norepinefrina das vesículas de armazenamento, similar à anfetamina."
+                ],
+                correctAnswer: 2,
+                explanations: [
+                    "Incorreto. A cocaína não é um agonista direto dos receptores adrenérgicos. Seus efeitos são mediados pelo aumento da norepinefrina endógena.",
+                    "Incorreto. A cocaína não inibe as enzimas MAO ou COMT.",
+                    "Correto. A cocaína é um potente inibidor do transportador de recaptação de norepinefrina (NET), bem como de dopamina e serotonina. Ao bloquear a recaptação, ela aumenta drasticamente a concentração de NE na fenda sináptica, levando à hiperestimulação dos receptores adrenérgicos.",
+                    "Incorreto. Este é o mecanismo de ação da anfetamina, que promove a liberação (efluxo) de NE das vesículas. A cocaína age primariamente bloqueando a recaptação."
+                ]
+            },
+            {
+                question: "Um paciente em estado de choque séptico profundo, refratário à reposição volêmica, necessita de suporte vasopressor. A norepinefrina é frequentemente a primeira escolha. A principal vantagem da norepinefrina sobre a epinefrina neste cenário clínico específico é:",
+                options: [
+                    "A norepinefrina possui um efeito inotrópico (beta-1) superior ao da epinefrina, sendo mais eficaz para reverter a disfunção miocárdica da sepse.",
+                    "A norepinefrina causa potente vasoconstrição (alfa-1) com menor taquicardia e potencial arritmogênico, pois carece de atividade beta-2 significativa, ao contrário da epinefrina.",
+                    "A norepinefrina induz broncodilatação (beta-2), um efeito benéfico para a síndrome do desconforto respiratório agudo frequentemente associada ao choque séptico.",
+                    "A norepinefrina, ao contrário da epinefrina, não aumenta a glicemia, evitando complicações metabólicas no paciente crítico."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A epinefrina tem um efeito beta-1 igual ou até mais potente que a norepinefrina. A vantagem da NE não está em sua contratilidade.",
+                    "Correto. No choque séptico, o problema central é a vasodilatação. A norepinefrina é ideal por ser um potente vasoconstritor alfa-1. A epinefrina também é, mas sua forte atividade beta-2 pode causar vasodilatação em alguns leitos vasculares (músculo esquelético) e, mais importante, sua atividade beta-1 mais pronunciada leva a mais taquicardia e arritmias, o que é indesejável.",
+                    "Incorreto. A norepinefrina tem pouca ou nenhuma afinidade por receptores beta-2. A broncodilatação é um efeito da epinefrina, não da norepinefrina.",
+                    "Incorreto. Ambas as catecolaminas podem aumentar a glicemia por meio de seus efeitos beta-adrenérgicos (glicogenólise) e alfa-2 (inibição da secreção de insulina)."
+                ]
+            },
+            {
+                question: "Um paciente com asma persistente moderada recebe uma prescrição de um inalador combinado contendo fluticasona e salmeterol. Como o salmeterol é classificado e qual é sua função principal no manejo da asma?",
+                options: [
+                    "SABA (Agonista Beta-2 de Curta Duração); utilizado para o alívio rápido e sob demanda dos sintomas de broncoespasmo.",
+                    "Antagonista Muscarínico de Longa Duração; utilizado para reduzir o tônus parassimpático e a secreção de muco.",
+                    "LABA (Agonista Beta-2 de Longa Duração); utilizado como terapia de manutenção para o controle de longo prazo dos sintomas e prevenção de exacerbações.",
+                    "Corticosteroide Inalatório; sua função principal é promover broncodilatação imediata através de mecanismos não genômicos."
+                ],
+                correctAnswer: 2,
+                explanations: [
+                    "Incorreto. Salmeterol tem ação prolongada (12h). Os SABAs (como Salbutamol) são usados para resgate. A função descrita é a de um SABA, não de um LABA.",
+                    "Incorreto. O salmeterol é um agonista beta-2 adrenérgico, não um antagonista muscarínico (como o tiotrópio).",
+                    "Correto. Salmeterol é um LABA (Long-Acting Beta-2 Agonist). Ele proporciona broncodilatação sustentada por cerca de 12 horas e é usado como terapia de controle (manutenção), sempre associado a um corticosteroide inalatório (a fluticasona, no caso) para tratar a inflamação subjacente.",
+                    "Incorreto. O salmeterol é o broncodilatador, enquanto a fluticasona é o corticosteroide. A função do corticosteroide é anti-inflamatória, não broncodilatadora."
+                ]
+            },
+            {
+                question: "Um paciente com rinite alérgica crônica faz uso abusivo de um descongestionante nasal contendo oximetazolina (um agonista alfa-1). Após duas semanas, ele percebe que a congestão nasal piora significativamente logo após o efeito do medicamento passar, um fenômeno conhecido como 'efeito rebote' ou rinite medicamentosa. A explicação farmacodinâmica mais precisa para este fenômeno é:",
+                options: [
+                    "Esgotamento total das reservas de norepinefrina nos terminais nervosos da mucosa nasal.",
+                    "Downregulation (regulação para baixo) e dessensibilização dos receptores alfa-1 na vasculatura nasal devido à estimulação contínua, resultando em perda do tônus vascular endógeno.",
+                    "Absorção sistêmica do fármaco, levando a uma resposta hipotensora reflexa mediada pelo sistema nervoso central.",
+                    "Uma resposta inflamatória de hipersensibilidade tardia aos conservantes presentes na formulação do spray nasal."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. O fármaco é um agonista direto, não depende das reservas de NE para agir. Portanto, o esgotamento de NE não é o mecanismo principal.",
+                    "Correto. A estimulação excessiva e contínua de qualquer receptor leva a mecanismos compensatórios. O corpo reduz o número de receptores alfa-1 (downregulation) ou sua sensibilidade. Quando o efeito do fármaco cessa, a estimulação simpática normal já não é suficiente para manter a vasoconstrição, resultando em uma vasodilatação rebote e piora da congestão.",
+                    "Incorreto. Embora alguma absorção sistêmica possa ocorrer, o efeito rebote é um fenômeno local na mucosa nasal, não uma resposta reflexa sistêmica.",
+                    "Incorreto. Embora a hipersensibilidade seja possível, a rinite medicamentosa é uma resposta farmacodinâmica previsível à superestimulação dos receptores, não uma reação alérgica."
+                ]
+            },
+            {
+                question: "No cenário de uma reação anafilática grave (Caso 03), a via de administração intramuscular (IM) para a adrenalina é a preferencial em um paciente que não está em parada cardíaca. Por que a administração da mesma dose em bolus intravenoso (IV) é considerada extremamente perigosa?",
+                options: [
+                    "A via IV leva a uma absorção muito lenta e errática, tornando o tratamento ineficaz em uma emergência.",
+                    "A rápida e elevada concentração plasmática alcançada com o bolus IV pode desencadear hipertensão severa, taquicardia extrema e arritmias cardíacas potencialmente fatais.",
+                    "A adrenalina é rapidamente inativada pela COMT plasmática quando administrada por via IV, antes que possa chegar aos seus tecidos-alvo.",
+                    "A administração IV está associada a um risco muito maior de necrose tecidular no local da injeção em comparação com a via IM."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. A via IV é a que proporciona a absorção mais rápida e completa, não lenta.",
+                    "Correto. A administração IV em bolus de adrenalina causa um pico de concentração plasmática muito alto e rápido. Isso resulta em uma superestimulação adrenérgica maciça, levando a vasoconstrição extrema (crise hipertensiva, risco de AVC) e estimulação cardíaca violenta (taquiarritmias ventriculares, infarto), podendo ser fatal. A via IM proporciona uma absorção rápida, mas mais controlada.",
+                    "Incorreto. A adrenalina é metabolizada pela COMT e MAO, mas não de forma tão instantânea a ponto de tornar a via IV ineficaz. O problema é a toxicidade do pico de concentração, não a falta de efeito.",
+                    "Incorreto. A necrose tecidual é um risco associado ao extravasamento de vasopressores (como a norepinefrina) durante infusão contínua, ou administração subcutânea/intramuscular de altas concentrações, mas o principal perigo do bolus IV é a toxicidade cardiovascular sistêmica."
+                ]
+            },
+            {
+                question: "Comparando o uso de dobutamina em um choque cardiogênico com o de norepinefrina em um choque séptico, a distinção fundamental em seus perfis de receptores que justifica essa escolha clínica diferencial é:",
+                options: [
+                    "A dobutamina é um agonista beta-1 puro com efeito vasodilatador, enquanto a norepinefrina é um agonista alfa-1 puro sem efeitos cardíacos.",
+                    "A dobutamina aumenta primariamente a contratilidade cardíaca (Beta-1) com efeitos mínimos ou até mesmo redutores na resistência vascular, enquanto a norepinefrina aumenta potentemente a resistência vascular (Alfa-1) para elevar a pressão arterial.",
+                    "A norepinefrina tem um efeito cronotrópico (aumento da frequência cardíaca) muito mais pronunciado que a dobutamina, o que é desejável no choque séptico.",
+                    "A dobutamina é um fármaco de ação indireta, dependendo das reservas de catecolaminas, enquanto a norepinefrina atua diretamente nos receptores."
+                ],
+                correctAnswer: 1,
+                explanations: [
+                    "Incorreto. Esta afirmação é imprecisa. A norepinefrina tem efeitos cardíacos beta-1 significativos, e a dobutamina não é um agonista beta-1 'puro'.",
+                    "Correto. Esta é a distinção farmacodinâmica e clínica essencial. A dobutamina é usada para 'falha de bomba' (choque cardiogênico) porque seu principal efeito é melhorar a contratilidade (inotrópico beta-1). A norepinefrina é usada para 'falha de tônus vascular' (choque séptico) porque seu principal efeito é a vasoconstrição (vasopressor alfa-1) para restaurar a pressão arterial.",
+                    "Incorreto. Ambos os fármacos podem aumentar a frequência cardíaca. A taquicardia excessiva é geralmente indesejável em ambos os cenários.",
+                    "Incorreto. Ambos os fármacos são agonistas de ação direta nos receptores adrenérgicos."
+                ]
+            }
+        ];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionIndex = null;
+        let answered = false;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionTitle = document.getElementById('question-title');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resultArea = document.getElementById('result-area');
+        const finalScore = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const explanationArea = document.getElementById('explanation-area');
+        const finalMessage = document.getElementById('final-message');
+
+        function loadQuestion() {
+            answered = false;
+            selectedOptionIndex = null;
+            explanationArea.innerHTML = '';
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTitle.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="text-blue-600 font-bold mr-3">${String.fromCharCode(65 + index)}</span> <span class="text-left">${option}</span>`;
+                button.className = 'option-btn flex items-center w-full p-4 bg-gray-100 rounded-lg text-gray-700 font-medium hover:bg-gray-200';
+                button.dataset.index = index;
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.disabled = true;
+        }
+
+        function selectOption(index, button) {
+            if (answered) return;
+            
+            selectedOptionIndex = index;
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            submitBtn.disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedOptionIndex === null) return;
+            
+            answered = true;
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            if (selectedOptionIndex === currentQuestion.correctAnswer) {
+                score++;
+            }
+            
+            buttons.forEach((button, index) => {
+                button.disabled = true;
+                if (index === currentQuestion.correctAnswer) {
+                    button.classList.add('correct');
+                } else if (index === selectedOptionIndex) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            showExplanations();
+            updateProgress();
+        }
+
+        function showExplanations() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            explanationArea.innerHTML = '<h3 class="text-lg font-semibold text-gray-800 mb-2">Análise das Alternativas:</h3>';
+            
+            currentQuestion.explanations.forEach((exp, index) => {
+                const isCorrect = index === currentQuestion.correctAnswer;
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = `explanation ${isCorrect ? 'explanation-correct' : 'explanation-incorrect'}`;
+                explanationDiv.innerHTML = `<p class="font-bold text-sm">${String.fromCharCode(65 + index)}: ${isCorrect ? 'Correto' : 'Incorreto'}</p><p class="text-sm text-gray-700">${exp}</p>`;
+                explanationArea.appendChild(explanationDiv);
+            });
+        }
+
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('question-area').classList.add('hidden');
+            document.getElementById('navigation-area').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            resultArea.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            finalScore.textContent = `${percentage}%`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = "Excelente! Você tem um conhecimento profundo em farmacologia adrenérgica.";
+                finalScore.style.color = '#16a34a'; // green-600
+            } else if (percentage >= 70) {
+                message = "Muito bom! Você demonstra um ótimo entendimento do assunto.";
+                finalScore.style.color = '#3b82f6'; // blue-500
+            } else if (percentage >= 50) {
+                message = "Bom trabalho. Continue revisando alguns conceitos para solidificar o conhecimento.";
+                 finalScore.style.color = '#f97316'; // orange-500
+            } else {
+                message = "Não desanime! A farmacologia é desafiadora. Use este quiz como uma ferramenta de estudo e tente novamente.";
+                finalScore.style.color = '#ef4444'; // red-500
+            }
+            finalMessage.textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultArea.classList.add('hidden');
+            document.getElementById('question-area').classList.remove('hidden');
+            document.getElementById('navigation-area').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            scoreDisplay.textContent = `Pontuação: ${score}/${quizData.length}`;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        submitBtn.addEventListener('click', submitAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        loadQuestion();
+    </script>
+
+</body>
+</html>
